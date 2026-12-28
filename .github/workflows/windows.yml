@@ -1,0 +1,28 @@
+name: Build Windows
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Unpack project
+        shell: bash
+        run: |
+          7z x OrbitWindows.zip -owin
+          cp sub.txt win/sub.txt
+          curl -fL -o xray.zip https://github.com/XTLS/Xray-core/releases/latest/download/Xray-windows-64.zip
+          7z x xray.zip -owin/xray
+      - name: Build
+        shell: bash
+        working-directory: win
+        run: |
+          npm install
+          npx electron-builder --win --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OrbitVPN-windows
+          path: win/dist/OrbitVPN.exe
